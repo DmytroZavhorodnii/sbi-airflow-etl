@@ -1,0 +1,38 @@
+
+
+1. dags/hybridDAG.py
+    SyntaxError: "..." jako argument funkcji DAG() crashował parser Airflow
+     i blokował ładowanie WSZYSTKICH dagów
+   Zamieniono MsSqlOperator (deprecated) na SQLExecuteQueryOperator
+   Poprawiono import BranchPythonOperator
+   schedule_interval -> schedule (składnia Airflow 3)
+
+2. restore_db.sql
+   CREATE SCHEMA bez IF NOT EXISTS powodował crash przy restarcie kontenera
+   Dodano IF NOT EXISTS dla schematów raw, stg, dim
+
+3. dags/3_1_extract_aw.py
+   Bug pętli: zmienna truncate_staging była nadpisywana w każdej iteracji
+   Tylko ostatnia tabela (ProductCategory) trafiała do dependency chain,
+     pozostałe dwie były orphaned (nigdy nie wykonywane)
+   Naprawiono przez listę truncate_tasks i init_db >> truncate_tasks >> move_data
+
+4. dags/2_aw_product_etl_dag.py
+   load_src_data zapisywał tabele do schematu "dbo"
+   transform_* czytały z schematu "raw" -> dane nigdy nie były znajdowane
+   Zmieniono schema="dbo" na schema="raw"
+
+5. dags/1_example_mssql.py
+   SQL: WHERE continent = {{ params.value }} bez cudzysłowów
+   SQL Server traktował "Asia" jako nazwę kolumny -> błąd "Invalid column name"
+   Poprawiono na WHERE continent = '{{ params.value }}'
+
+6. dags/2_aw_product_etl_dag.py + dags/3_2_transform_aw.py
+   hook.get_sqlalchemy_connection() zwraca Connection (nie Engine)
+   pandas to_sql(if_exists="replace") robi DROP TABLE, SQL Server auto-commituje DDL,
+     potem SQLAlchemy próbuje COMMIT bez aktywnej transakcji -> crash
+   Zmieniono na hook.get_sqlalchemy_engine()
+
+- Airflow Connection "sqlserver"  (host: sqlserver, port 1433, baza: AdventureWorks)
+- Airflow Connection "sqlstaging" (host: sqlserver, port 1433, baza: AWStaging)
+  (bez tych połączeń żaden DAG z MSSQL nie mógł działać)

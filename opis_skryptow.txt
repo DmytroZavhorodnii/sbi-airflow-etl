@@ -1,0 +1,75 @@
+OPIS SKRYPTÓW - SBI Airflow Project
+=====================================
+
+DAGi (pipeline'y Airflow):
+---------------------------
+
+0_test_mssql.py
+  Testuje połączenie z SQL Serverem. Wykonuje SELECT 1 żeby sprawdzić czy Airflow
+  może się połączyć z bazą danych.
+
+1_example_mssql.py
+  Przykładowy DAG pokazujący różne sposoby pracy z MSSQL w Airflow 3:
+  - tworzy tabelę Country i Users
+  - wstawia wiersze przez MsSqlHook
+  - tworzy tabelę z zewnętrznego pliku SQL
+  - pobiera dane z filtrami (parametryzowane zapytanie Jinja)
+
+2_aw_product_etl_dag.py
+  Kompletny pipeline ETL dla danych produktowych AdventureWorks:
+  - Extract: pobiera tabele Product, ProductSubcategory, ProductCategory z MSSQL
+  - Transform: czyści dane (fillna, rename kolumn) przez pandas
+  - Load: łączy tabele w jeden model prd_DimProduct
+
+3_1_extract_aw.py
+  Ekstrakcja danych z AdventureWorks do bazy AWStaging:
+  - tworzy schematy raw/stg/dim w AWStaging
+  - kopiuje tabele Product, ProductSubcategory, ProductCategory do schematu raw
+
+3_2_transform_aw.py
+  Transformacja danych w AWStaging:
+  - czyta z raw.Product, filtruje kolumny, obsługuje nulle
+  - zapisuje wynik do stg.DimProduct_Pandas
+  - przenosi finalny model do dim.prd_DimProduct
+
+3_3_load_aw.py
+  Eksport danych z AWStaging do DuckDB (plik lokalny):
+  - czyta dim.prd_DimProduct z SQL Servera
+  - zapisuje do pliku adventure_works.duckdb jako mart.dim_product
+
+branching_dependency.py
+  Demo zaawansowanych zależności w Airflow 3:
+  - pokazuje jak działa @task.branch (rozgałęzienie pipeline'u)
+  - ilustruje TriggerRule.NONE_FAILED_MIN_ONE_SUCCESS (rejoin po branchu)
+
+communication_between_tasks.py
+  Demo komunikacji między taskami przez XCom w Airflow 3:
+  - pokazuje jak przekazywać dane między taskami (string, dict)
+  - ilustruje automatyczny XCom przez return oraz ręczny xcom_pull
+
+dlt_dbt_example.py  (stary przykład - nieużywany)
+  Starsza wersja eksportu do DuckDB z inną ścieżką tabeli.
+
+hybridDAG.py  (szkielet - niekompletny)
+  Przykładowy szkielet hybrydowego DAGu łączącego SQLExecuteQueryOperator,
+  TaskFlow (@task) i BranchPythonOperator. Nie zawiera pełnej logiki.
+
+
+Pliki infrastrukturalne:
+------------------------
+
+docker-compose.yaml
+  Uruchamia 4 kontenery: Airflow (port 8080), PostgreSQL (backend Airflow),
+  SQL Server (port 2433), sql-init (jednorazowy kontener przywracający backup).
+
+Dockerfile
+  Obraz Airflow 3.1.0 z doinstalowanymi pakietami:
+  apache-airflow-providers-microsoft-mssql, pandas, sqlalchemy, duckdb
+
+restore_db.sql
+  Skrypt inicjalizacyjny SQL Servera:
+  - przywraca bazę AdventureWorks z pliku .bak
+  - tworzy bazę AWStaging ze schematami raw, stg, dim
+
+include/create_table.sql
+  Tworzy tabelę Users (używana przez 1_example_mssql.py).
