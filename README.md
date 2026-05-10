@@ -6,7 +6,7 @@
 
 Kompletny projekt demonstracyjny Apache Airflow 3 integrujący się z MS SQL Server, PostgreSQL i DuckDB. Zawiera przykłady ETL pipeline'ów bazujących na bazie danych AdventureWorks.
 
-## 📋 Spis treści
+## Spis treści
 
 - [Opis projektu](#opis-projektu)
 - [Wymagania](#wymagania)
@@ -16,7 +16,7 @@ Kompletny projekt demonstracyjny Apache Airflow 3 integrujący się z MS SQL Ser
 - [Konfiguracja](#konfiguracja)
 - [Zasoby](#zasoby)
 
-## 📚 Opis projektu
+## Opis projektu
 
 Projekt zawiera:
 - **Apache Airflow 3.1.0** - Orchestration platform do zarządzania workflow'ami
@@ -27,13 +27,13 @@ Projekt zawiera:
 
 Projekt demonstruje praktyczne scenariusze ETL, zaawansowane funkcje Airflow 3 i integrację z MS SQL Server.
 
-## 🛠️ Wymagania
+## Wymagania
 
 - Docker Desktop
 - Docker Compose
 - Git (opcjonalnie)
 
-## 🚀 Instalacja i uruchomienie
+## Instalacja i uruchomienie
 
 ### 1. Klonuj repozytorium
 ```bash
@@ -60,7 +60,7 @@ Pierwszy start może potrwać 2-3 minuty aż wszystkie usługi będą gotowe.
 check_password.bat   # Windows
 ```
 
-## 📂 Struktura projektu
+## Struktura projektu
 
 ```
 sbi-airflow-etl/
@@ -130,7 +130,7 @@ sbi-airflow-etl/
 - XCom - przekazywanie danych (string, dict)
 - Automatyczne i ręczne xcom_pull
 
-## ⚙️ Konfiguracja
+## Konfiguracja
 
 ### SQL Server
 - **Hosta:** sqlserver:1433 (z wewnątrz sieci Docker)
@@ -153,14 +153,14 @@ environment:
   - MSSQL_SA_PASSWORD=YourStrong!Pass123 # Zmień hasło SA
 ```
 
-## 📖 Zasoby
+## Zasoby
 
 - [Apache Airflow 3 Documentation](https://airflow.apache.org/docs/apache-airflow/3.1.0/)
 - [Airflow Microsoft MSSQL Provider](https://airflow.apache.org/docs/apache-airflow-providers-microsoft-mssql/latest/)
 - [DuckDB Documentation](https://duckdb.org/docs/)
 - [SQL Server with Docker](https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker)
 
-## 💡 Tips & Tricks
+## Tips & Tricks
 
 ### Przejrzenie logów DAGa
 ```bash
@@ -181,17 +181,3 @@ sqlcmd -S localhost:2433 -U sa -P "YourStrong!Pass123"
 ```bash
 docker-compose down -v  # Usuwa kontenery i voluminy
 ```
-
-## 🤝 Wkład
-
-Projekt jest przeznaczony do nauki i demonstracji. Zapraszamy do modyfikacji i eksperymentów!
-
-## 📝 Licencja
-
-MIT License - patrz plik LICENSE (jeśli istnieje)
-
----
-
-**Autor:** SBI Team  
-**Data utworzenia:** 2024  
-**Wersja:** 1.0
